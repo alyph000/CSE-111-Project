@@ -62,7 +62,7 @@ def courses():
                 course_name,
                 section_id,
                 section_term,
-                COALESCE(instructor_firstname || ' ' || instructor_lastname, 'TBA') AS instructor,
+                COALESCE(instructor_lastname || ', ' || instructor_firstname , 'TBA') AS instructor,
                 COALESCE(room_building || ' ' || room_number, 'TBA') AS location,
                 section_meeting_days || ' ' || section_start_time || '-' || section_end_time AS schedule,
                 section_capacity
