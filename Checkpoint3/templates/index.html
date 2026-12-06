@@ -23,17 +23,28 @@
                     </div>
                     <br>
                     <div>
-                        <label for="year">School Year</label>
-                        <br>
-                        <select id="year" name="year">
-                            <option value="">All Years</option>
-                                {% for y in years %}
-                                    <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
-                                {% endfor %}
-                        </select>
+                        {% if view == 'courses' %}
+                            <label for="year">School Year</label>
+                            <br>
+                            <select id="year" name="year">
+                                <option value="">All Years</option>
+                                    {% for y in years %}
+                                        <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                                    {% endfor %}
+                            </select>
+                        {% elif view == 'sections' %}
+                            <label for="year">School Term</label>
+                            <br>
+                            <select id="term" name="term">
+                                <option value="">All terms</option>
+                                    {% for t in terms %}
+                                        <option value="{{ t }}" {% if t == selected_term %}selected{% endif %}>{{ t }}</option>
+                                    {% endfor %}
+                            </select>
+                        {% endif %}
                     </div>
                     <br>
-                    <button type="submit">Filter</button>
+                    <button type="submit" name="view" value="{{ view }}">Filter</button>
                     {% if view == 'sections' %}
                         <button type="submit" name="view" value="courses">View Courses</button>
                     {% else %}
@@ -67,7 +78,7 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                {% else %}
+                {% elif view == 'sections' %}
                     <table>
                         <thead>
                             <tr>

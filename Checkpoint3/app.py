@@ -4,6 +4,7 @@ from flask import Flask, render_template, request
 # To do:
 # Add enrollments page with CRUD functions
 # Add more filters (order by, having) for sections, courses
+# - dropdown sort by: ascending, descending
 # ? Add sections editing page for creating/updating section data
 # ? Add pages to view students (CRUD) and instructors
 # Search by course id
@@ -23,17 +24,26 @@ def courses():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    # Fetch distinct catalog years for the dropdown menu
+    # Fetch distinct catalog years for dropdown menu
     years_q = """SELECT DISTINCT course_catalog_year FROM Courses
                 WHERE course_catalog_year IS NOT NULL 
-                ORDER BY course_catalog_year DESC"""
+                ORDER BY course_catalog_year ASC"""
     years_rows = cur.execute(years_q).fetchall()
     years = [row['course_catalog_year'] for row in years_rows]
+
+    # Fetch distinct section terms for dropdown menu
+    terms_q = """SELECT DISTINCT section_term FROM Sections
+                    WHERE section_term IS NOT NULL 
+                    ORDER BY section_term ASC"""
+    terms_rows = cur.execute(terms_q).fetchall()
+    terms = [row['section_term'] for row in terms_rows]
+    
 
     # Grab filter values from the HTML form query string
     prefix = request.args.get('prefix', '').strip().upper()
     code = request.args.get('code', '').strip()
     year = request.args.get('year', '').strip()
+    term = request.args.get('term', '').strip()
     view = request.args.get('view', 'courses')
 
     filter = ""
@@ -56,6 +66,10 @@ def courses():
 
     # Parameterized queries for sections and courses
     if view == 'sections':
+        if term:
+            # Matches course section term
+            filter += ' AND section_term = ?'
+            params.append(term)
         q = f"""
             SELECT 
                 course_code,
@@ -85,7 +99,6 @@ def courses():
             WHERE 1=1 {filter}
             ORDER BY course_code ASC
         """
-
     rows = cur.execute(q, params).fetchall()
     conn.close()
 
@@ -94,9 +107,11 @@ def courses():
         view=view,
         rows=rows,
         years=years,
+        terms=terms,
         selected_prefix=prefix,
         selected_code=code,
         selected_year=year,
+        selected_term=term,
     )
 
 @app.route('/enrollments', methods=['GET','POST'])
