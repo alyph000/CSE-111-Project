@@ -1,0 +1,101 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="./static/styles.css">
+        <title>Registration Manager</title>
+    </head>
+    <body>
+        <div id="titleContainer">
+            <h1>Registration Manager</h1>
+        </div>
+        <div id="contentContainer">
+            <div id="options">
+                <form method="GET" action="/">
+                    <div>
+                        <label for="prefix">Course Prefix</label>
+                        <input type="text" id="prefix" name="prefix" placeholder="Enter prefix" value="{{ selected_prefix }}">
+                    </div>
+                    <br>
+                    <div>
+                        <label for="code">Course Code</label>
+                        <input type="text" id="code" name="code" placeholder="Enter code" value="{{ selected_code }}">
+                    </div>
+                    <br>
+                    <div>
+                        <label for="year">School Year</label>
+                        <br>
+                        <select id="year" name="year">
+                            <option value="">All Years</option>
+                                {% for y in years %}
+                                    <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                        </select>
+                    </div>
+                    <br>
+                    <button type="submit">Filter</button>
+                    {% if view == 'sections' %}
+                        <button type="submit" name="view" value="courses">View Courses</button>
+                    {% else %}
+                        <button type="submit" name="view" value="sections">View Sections</button>
+                    {% endif %}
+                </form>
+            </div>
+            <div id="tableContainer">
+                {% if view == 'courses' %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Credits</th>
+                                <th>Description</th>
+                                <th>Catalog Year</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center;">No courses found matching your filters.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Section ID</th>
+                                <th>Term</th>
+                                <th>Instructor</th>
+                                <th>Location</th>
+                                <th>Schedule</th>
+                                <th>Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                                <tr><td colspan="8">No sections found matching your filters.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
+        <p style="text-align: center"><strong>Showing {{ rows|length }} {{ view }}</strong></p>
+    </body>
+</html>
