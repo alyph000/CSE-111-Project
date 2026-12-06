@@ -4,6 +4,8 @@ from flask import Flask, render_template, request
 # To do:
 # Add enrollments page with CRUD functions
 # Add more filters (order by, having) for sections, courses
+# ? Add sections editing page for creating/updating section data
+# ? Add pages to view students (CRUD) and instructors
 # Search by course id
 # Show course prerequisites
 # Add styling (optional)
