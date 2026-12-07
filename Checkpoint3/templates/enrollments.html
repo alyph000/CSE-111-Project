@@ -1,0 +1,70 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="/static/styles.css">
+        <title>Registration Manager</title>
+    </head>
+    <body>
+        <div id="titleContainer">
+            <h1>Enrollments</h1>
+            <p><a href="/">Courses</a> | <strong>Enrollments</strong></p>
+        </div>
+        <div id="contentContainer">
+            <div id="options">
+                <form method="GET" action="/enrollments">
+                    <div>
+                        <label for="student_id">Student ID</label>
+                        <input type="text" id="student_id" name="student_id" placeholder="Enter student ID" value="{{ selected_student_id }}">
+                    </div>
+                    <br>
+                    <button type="submit">Look Up</button>
+                </form>
+            </div>
+            <div id="tableContainer">
+                {% if student %}
+                    <p>
+                        <strong>{{ student['student_firstname'] }} {{ student['student_lastname'] }}</strong>
+                        (ID {{ student['student_id'] }})
+                        &middot; {{ student['major'] }}
+                        &middot; {{ student['student_email'] }}
+                        &middot; Enrolled {{ student['student_enrollment_year'] }}
+                    </p>
+                    <p>
+                        Courses: {{ summary['num_courses'] }}
+                        &middot; Credits: {{ summary['total_credits'] }}
+                        &middot; GPA: {{ summary['gpa'] if summary['gpa'] is not none else 'N/A' }}
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Credits</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center;">This student has no enrollments.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% elif message %}
+                    <p style="text-align: center;">{{ message }}</p>
+                {% else %}
+                    <p style="text-align: center;">Enter a student ID to view enrollments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </body>
+</html>

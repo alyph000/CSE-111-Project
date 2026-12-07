@@ -116,8 +116,86 @@ def courses():
 
 @app.route('/enrollments', methods=['GET','POST'])
 def enrollments():
+    #Look up a student by ID and show their info, transcript, and GPA.
+    student_id = request.args.get('student_id', '').strip()
+
+    student = None
+    rows = []
+    summary = None
+    message = ''
+
+    if student_id and not student_id.isdigit():
+        message = 'Student ID must be a number.'
+    elif student_id:
+        conn = get_db_connection()
+        cur = conn.cursor()
+
+        student_q = """
+            SELECT
+                student_id,
+                student_firstname,
+                student_lastname,
+                student_email,
+                student_enrollment_year,
+                COALESCE(department_name, 'Undeclared') AS major
+            FROM Students
+            LEFT JOIN Departments ON student_major_department_id = department_id
+            WHERE student_id = ?
+        """
+        student = cur.execute(student_q, [student_id]).fetchone()
+
+        if student is None:
+            message = f'No student found with ID {student_id}.'
+        else:
+            transcript_q = """
+                SELECT
+                    section_term,
+                    course_code,
+                    course_name,
+                    course_credits,
+                    COALESCE(enrollment_grade, 'In progress') AS grade
+                FROM StudentTranscript
+                WHERE student_id = ?
+                ORDER BY
+                    substr(section_term, -4) ASC,
+                    CASE WHEN section_term LIKE 'Spring%' THEN 0 ELSE 1 END ASC,
+                    course_code ASC
+            """
+            rows = cur.execute(transcript_q, [student_id]).fetchall()
+
+            summary_q = """
+                SELECT
+                    COUNT(*) AS num_courses,
+                    COALESCE(SUM(course_credits), 0) AS total_credits,
+                    ROUND(AVG(CASE enrollment_grade
+                        WHEN 'A+' THEN 4.0
+                        WHEN 'A'  THEN 4.0
+                        WHEN 'A-' THEN 3.7
+                        WHEN 'B+' THEN 3.3
+                        WHEN 'B'  THEN 3.0
+                        WHEN 'B-' THEN 2.7
+                        WHEN 'C+' THEN 2.3
+                        WHEN 'C'  THEN 2.0
+                        WHEN 'C-' THEN 1.7
+                        WHEN 'D+' THEN 1.3
+                        WHEN 'D'  THEN 1.0
+                        WHEN 'D-' THEN 0.7
+                        WHEN 'F'  THEN 0.0
+                    END), 2) AS gpa
+                FROM StudentTranscript
+                WHERE student_id = ?
+            """
+            summary = cur.execute(summary_q, [student_id]).fetchone()
+
+        conn.close()
+
     return render_template(
-        'index.html'
+        'enrollments.html',
+        student=student,
+        rows=rows,
+        summary=summary,
+        selected_student_id=student_id,
+        message=message,
     )
 
 if __name__ == '__main__':
