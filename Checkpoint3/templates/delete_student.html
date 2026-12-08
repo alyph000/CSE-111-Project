@@ -1,0 +1,42 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <title>Registration Manager</title>
+    </head>
+    <body>
+        <div id="titleContainer">
+            <h1>Delete Student</h1>
+            <a href="/">Courses</a> | <a href="/enrollments">Enrollments</a> | <strong>People</strong></p>
+        </div>
+        <div id="contentContainer">
+            <div id ="formContainer">
+                <form method="POST" action="{{ url_for('delete_student') }}">
+                    <br>
+                    <div>
+                        <p>Enter Student ID to Delete</p>
+                        <input type="text" id="id" name="id" placeholder="Student ID" value="{{ selected_id }}">
+                    </div>
+                    <br>
+                    <div>
+                        <button type="submit">Delete Student</button>
+                    </div>
+                    <br>
+                    <div>
+                        <a href="{{ url_for('people') }}"><button type="button">Go Back</button></a>
+                    </div>
+                </form>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert {{ category }}" style="color: red; font-family: 'Helvetica', sans-serif;">
+                        <strong>Error:</strong> {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </body>
+</html>

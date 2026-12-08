@@ -12,6 +12,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 # Add styling (optional)
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = 'secret-key'
 
 def get_db_connection():
     conn = sqlite3.connect('Checkpoint2-dbase.sqlite3')
@@ -221,6 +222,7 @@ def people():
     email = request.args.get('email', '').strip()
     department = request.args.get('department', '').strip().upper()
     year = request.args.get('year', '').strip()
+    id = request.args.get('id', '').strip()
     view = request.args.get('view', 'students')
 
     filter = ""
@@ -243,9 +245,11 @@ def people():
             filter += ' AND student_email LIKE ?'
             params.append(f'%{email}%')
         if year:
-            # Matches enrollment year
-            filter += ' AND student_enrollment_year LIKE ?'
+            filter += ' AND student_enrollment_year = ?'
             params.append(f'%{year}%')
+        if id:
+            filter += ' AND student_id = ?'
+            params.append(id)
         q = f"""
             SELECT
                 student_id,
@@ -267,6 +271,9 @@ def people():
         if email:
             filter += ' AND instructor_email LIKE ?'
             params.append(f'%{email}%')
+        if id:
+            filter += ' AND instructor_id = ?'
+            params.append(id)
         q = f"""
             SELECT
                 instructor_id,
@@ -318,9 +325,8 @@ def new_student():
     year = request.form.get('year', '').strip()
 
     if request.method == 'POST':
-
         if not first_name or not last_name or not email or not department or not year:
-            flash('All fields required')
+            flash('All fields required', 'error')
         else:
             get_dep_id = """SELECT department_id FROM Departments WHERE department_prefix = ?"""
             dep_row = cur.execute(get_dep_id, [department]).fetchone()
@@ -350,6 +356,39 @@ def new_student():
         selected_department=department,
         selected_year=year,
     )
+
+@app.route('/people/delete_student', methods=['GET','POST'])
+def delete_student():
+    conn = get_db_connection()
+    cur = conn.cursor()
+    id = request.form.get('id', '').strip()
+
+    get_id_list = """
+            SELECT student_id FROM Students
+        """
+    id_list_rows = cur.execute(get_id_list).fetchall()
+    id_list = [row['student_id'] for row in id_list_rows]
+
+    if request.method == 'POST':
+        if not id:
+            flash('Input required', 'error')
+        elif not id.isdigit() or int(id) not in id_list:
+            flash('ID does not exist', 'error')
+        else:
+            student_id = int(id)
+            cur.execute("DELETE FROM Enrollments WHERE enrollment_student_id = ?", [student_id])
+            cur.execute("DELETE FROM Students WHERE student_id = ?", [student_id])
+            conn.commit()
+            conn.close()
+            return redirect(url_for('people', view='students'))
+        
+    conn.close()
+
+    return render_template(
+        'delete_student.html',
+        selected_id=id,
+    )
+
 
 if __name__ == '__main__':
     app.run(debug=True)

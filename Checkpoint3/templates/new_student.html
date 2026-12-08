@@ -16,9 +16,7 @@
                     <br>
                     <div>
                         <p>Enter Student Name</p>
-                        <!-- <label for="firstname">First Name</label> -->
                         <input type="text" id="firstname" name="firstname" placeholder="First name" value="{{ selected_firstname }}">
-                        <!-- <label for="lastname">Last Name</label> -->
                          <br>
                         <input type="text" id="lastname" name="lastname" placeholder="Last name" value="{{ selected_lastname }}">
                     </div>
@@ -50,8 +48,23 @@
                         </select>
                     </div>
                     <br>
-                    <button type="submit">Add Student</button>
+                    <div>
+                        <button type="submit">Add Student</button>
+                    </div>
+                    <br>
+                    <div>
+                        <a href="{{ url_for('people') }}"><button type="button">Go Back</button></a>
+                    </div>
                 </form>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert {{ category }}" style="color: red; font-family: 'Helvetica', sans-serif;">
+                        <strong>Error:</strong> {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                {% endwith %}
             </div>
         </div>
     </body>
