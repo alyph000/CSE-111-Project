@@ -214,7 +214,6 @@ def people():
                     ORDER BY department_prefix ASC"""
     departments_rows = cur.execute(departments_q).fetchall()
     departments = [row['department_prefix'] for row in departments_rows]
-    
 
     # Grab filter values from the HTML form query string
     first_name = request.args.get('firstname', '').strip()
@@ -228,10 +227,11 @@ def people():
     params = []
 
     if department:
-        # Matches the course prefix (start of course_code)
+        # Matches the department prefix
         filter += ' AND department_prefix LIKE ?'
         params.extend([f'{department}%'])
 
+    # Parameterized queries for students and instructors
     if view == 'students':
         if first_name:
             filter += ' AND student_firstname LIKE ?'
