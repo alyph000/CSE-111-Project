@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for, flash
 
 # To do:
 # Add enrollments page with CRUD functions
@@ -198,7 +198,7 @@ def enrollments():
         message=message,
     )
 
-@app.route('/people', methods=['GET','POST'])
+@app.route('/people', methods=['GET'])
 def people():
     conn = get_db_connection()
     cur = conn.cursor()
@@ -260,13 +260,13 @@ def people():
     else:
         if first_name:
             filter += ' AND instructor_firstname LIKE ?'
-            params.append(f'% {first_name}%')
+            params.append(f'%{first_name}%')
         if last_name:
             filter += ' AND instructor_lastname LIKE ?'
-            params.append(f'% {last_name}%')
+            params.append(f'%{last_name}%')
         if email:
             filter += ' AND instructor_email LIKE ?'
-            params.append(f'% {email}%')
+            params.append(f'%{email}%')
         q = f"""
             SELECT
                 instructor_id,
@@ -284,6 +284,64 @@ def people():
         'people.html',
         view=view,
         rows=rows,
+        years=years,
+        departments=departments,
+        selected_firstname=first_name,
+        selected_lastname=last_name,
+        selected_email=email,
+        selected_department=department,
+        selected_year=year,
+    )
+
+@app.route('/people/new_student', methods=['GET','POST'])
+def new_student():
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    # Fetch distinct enrollment years for dropdown menu
+    enroll_years_q = """SELECT DISTINCT student_enrollment_year FROM Students
+                ORDER BY student_enrollment_year ASC"""
+    enroll_years_rows = cur.execute(enroll_years_q).fetchall()
+    years = [row['student_enrollment_year'] for row in enroll_years_rows]
+
+    # Fetch departments for dropdown menu
+    departments_q = """SELECT department_prefix FROM Departments
+                    ORDER BY department_prefix ASC"""
+    departments_rows = cur.execute(departments_q).fetchall()
+    departments = [row['department_prefix'] for row in departments_rows]
+
+     # Grab values from the HTML form query string
+    first_name = request.form.get('firstname', '').strip()
+    last_name = request.form.get('lastname', '').strip()
+    email = request.form.get('email', '').strip()
+    department = request.form.get('department', '').strip().upper()
+    year = request.form.get('year', '').strip()
+
+    if request.method == 'POST':
+
+        if not first_name or not last_name or not email or not department or not year:
+            flash('All fields required')
+        else:
+            get_dep_id = """SELECT department_id FROM Departments WHERE department_prefix = ?"""
+            dep_row = cur.execute(get_dep_id, [department]).fetchone()
+            dep_id = dep_row['department_id']
+
+            data = [first_name, last_name, email, year, dep_id]
+
+            insert = """
+                    INSERT INTO Students(student_firstname, student_lastname, student_email, student_enrollment_year, student_major_department_id)
+                    VALUES(?, ?, ?, ?, ?)
+                """
+
+            cur.execute(insert, data)
+            conn.commit()
+            conn.close()
+            return redirect(url_for('people', view='students'))
+
+    conn.close()
+
+    return render_template(
+        'new_student.html',
         years=years,
         departments=departments,
         selected_firstname=first_name,

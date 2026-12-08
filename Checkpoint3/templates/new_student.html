@@ -1,0 +1,58 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <title>Registration Manager</title>
+    </head>
+    <body>
+        <div id="titleContainer">
+            <h1>Add New Student</h1>
+            <a href="/">Courses</a> | <a href="/enrollments">Enrollments</a> | <strong>People</strong></p>
+        </div>
+        <div id="contentContainer">
+            <div id ="formContainer">
+                <form method="POST" action="{{ url_for('new_student') }}">
+                    <br>
+                    <div>
+                        <p>Enter Student Name</p>
+                        <!-- <label for="firstname">First Name</label> -->
+                        <input type="text" id="firstname" name="firstname" placeholder="First name" value="{{ selected_firstname }}">
+                        <!-- <label for="lastname">Last Name</label> -->
+                         <br>
+                        <input type="text" id="lastname" name="lastname" placeholder="Last name" value="{{ selected_lastname }}">
+                    </div>
+                    <br>
+                    <div>
+                        <!-- <label for="email">Email</label> -->
+                        <p>Enter Student Email</p>
+                        <input type="text" id="email" name="email" placeholder="Email address" value="{{ selected_email }}">
+                    </div>
+                    <br>
+                    <div>
+                        <!-- <label for="year">Enrollment Year</label> -->
+                        <p>Choose Enrollment Year</p>
+                        <select id="year" name="year">
+                            <option value="">All Years</option>
+                                {% for y in years %}
+                                    <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                        </select>
+                    </div>
+                    <br>
+                    <div>
+                        <p>Choose Major</p>
+                        <select id="department" name="department">
+                            <option value="">All Departments</option>
+                                {% for d in departments %}
+                                    <option value="{{ d }}" {% if d == selected_department %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                        </select>
+                    </div>
+                    <br>
+                    <button type="submit">Add Student</button>
+                </form>
+            </div>
+        </div>
+    </body>
+</html>

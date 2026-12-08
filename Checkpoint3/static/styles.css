@@ -44,6 +44,11 @@ label {
     border: 1px solid black;
 }
 
+#formContainer {
+    text-align: center;
+    align-items: center;
+}
+
 table {
     width: 100%;
     font-family: "Helvetica", sans-serif;
