@@ -198,5 +198,100 @@ def enrollments():
         message=message,
     )
 
+@app.route('/people', methods=['GET','POST'])
+def people():
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    # Fetch distinct enrollment years for dropdown menu
+    enroll_years_q = """SELECT DISTINCT student_enrollment_year FROM Students
+                ORDER BY student_enrollment_year ASC"""
+    enroll_years_rows = cur.execute(enroll_years_q).fetchall()
+    years = [row['student_enrollment_year'] for row in enroll_years_rows]
+
+    # Fetch departments for dropdown menu
+    departments_q = """SELECT department_prefix FROM Departments
+                    ORDER BY department_prefix ASC"""
+    departments_rows = cur.execute(departments_q).fetchall()
+    departments = [row['department_prefix'] for row in departments_rows]
+    
+
+    # Grab filter values from the HTML form query string
+    first_name = request.args.get('firstname', '').strip()
+    last_name = request.args.get('lastname', '').strip()
+    email = request.args.get('email', '').strip()
+    department = request.args.get('department', '').strip().upper()
+    year = request.args.get('year', '').strip()
+    view = request.args.get('view', 'students')
+
+    filter = ""
+    params = []
+
+    if department:
+        # Matches the course prefix (start of course_code)
+        filter += ' AND department_prefix LIKE ?'
+        params.extend([f'{department}%'])
+
+    if view == 'students':
+        if first_name:
+            filter += ' AND student_firstname LIKE ?'
+            params.append(f'%{first_name}%')
+        if last_name:
+            filter += ' AND student_lastname LIKE ?'
+            params.append(f'%{last_name}%')
+        if email:
+            filter += ' AND student_email LIKE ?'
+            params.append(f'%{email}%')
+        if year:
+            # Matches enrollment year
+            filter += ' AND student_enrollment_year LIKE ?'
+            params.append(f'%{year}%')
+        q = f"""
+            SELECT
+                student_id,
+                student_firstname || ' ' || student_lastname AS name,
+                student_email,
+                student_enrollment_year,
+                COALESCE(department_name, 'Undeclared') AS major
+                FROM Students
+                LEFT JOIN Departments ON student_major_department_id = department_id
+            WHERE 1=1 {filter}
+        """
+    else:
+        if first_name:
+            filter += ' AND instructor_firstname LIKE ?'
+            params.append(f'% {first_name}%')
+        if last_name:
+            filter += ' AND instructor_lastname LIKE ?'
+            params.append(f'% {last_name}%')
+        if email:
+            filter += ' AND instructor_email LIKE ?'
+            params.append(f'% {email}%')
+        q = f"""
+            SELECT
+                instructor_id,
+                instructor_firstname || ' ' || instructor_lastname AS name,
+                instructor_email,
+                department_name
+                FROM Instructors
+                LEFT JOIN Departments ON instructor_department_id = department_id
+            WHERE 1=1 {filter}
+        """
+    rows = cur.execute(q, params).fetchall()
+    conn.close()
+
+    return render_template(
+        'people.html',
+        view=view,
+        rows=rows,
+        years=years,
+        departments=departments,
+        selected_firstname=first_name,
+        selected_lastname=last_name,
+        selected_email=email,
+        selected_department=department,
+        selected_year=year,
+    )
+
 if __name__ == '__main__':
     app.run(debug=True)

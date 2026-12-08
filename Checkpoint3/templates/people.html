@@ -1,0 +1,121 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="./static/styles.css">
+        <title>Registration Manager</title>
+    </head>
+    <body>
+        <div id="titleContainer">
+            <h1>People</h1>
+            <a href="/">Courses</a> | <a href="/enrollments">Enrollments</a> | <strong>People</strong></p>
+        </div>
+        <div id="contentContainer">
+            <div id="options">
+                <form method="GET" action="/people">
+                    <div>
+                        {% if view == 'students' %}
+                            <a href="{{ url_for('people', view='instructors') }}"><button type="button">View Instructors</button></a>
+                        {% else %}
+                            <a href="{{ url_for('people', view='students') }}"><button type="button">View Students</button></a>
+                        {% endif %}
+                    </div>
+                    <br>
+                    <div>
+                        <label for="firstname">First Name</label>
+                        <input type="text" id="firstname" name="firstname" placeholder="Enter first name" value="{{ selected_firstname }}">
+                    </div>
+                    <br>
+                    <div>
+                        <label for="lastname">Last Name</label>
+                        <input type="text" id="lastname" name="lastname" placeholder="Enter last name" value="{{ selected_lastname }}">
+                    </div>
+                    <br>
+                    <div>
+                        <label for="email">Email</label>
+                        <br>
+                        <input type="text" id="email" name="email" placeholder="Enter email" value="{{ selected_email }}">
+                    </div>
+                    <br>
+                    <div>
+                        <label for="department">Department/Major</label>
+                        <br>
+                        <select id="department" name="department">
+                            <option value="">All Departments</option>
+                                {% for d in departments %}
+                                    <option value="{{ d }}" {% if d == selected_department %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                        </select>
+                    </div>
+                    <br>
+                    {% if view == 'students' %}
+                        <div>
+                            <label for="year">Enrollment Year</label>
+                            <br>
+                            <select id="year" name="year">
+                                <option value="">All Years</option>
+                                    {% for y in years %}
+                                        <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+                        <br>
+                    {% endif %}
+                    <button type="submit">Filter</button>
+                    <input type="hidden" name="view" value="{{ view }}">
+                </form>
+            </div>
+            <div id="tableContainer">
+                {% if view == 'students' %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Student Email</th>
+                                <th>Enrollment Year</th>
+                                <th>Major</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center;">No students found matching your filters.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% elif view == 'instructors' %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Instructor ID</th>
+                                <th>Instructor Name</th>
+                                <th>Instructor Email</th>
+                                <th>Department</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                                <tr><td colspan="8">No instructors found matching your filters.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
+        <p style="text-align: center"><strong>Showing {{ rows|length }} {{ view }}</strong></p>
+    </body>
+</html>
