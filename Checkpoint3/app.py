@@ -45,6 +45,8 @@ def courses():
     code = request.args.get('code', '').strip()
     year = request.args.get('year', '').strip()
     term = request.args.get('term', '').strip()
+    course_id = request.args.get('courseId', '').strip()
+    section_id = request.args.get('sectionId', '').strip()
     view = request.args.get('view', 'courses')
 
     filter = ""
@@ -67,6 +69,10 @@ def courses():
 
     # Parameterized queries for displaying sections and courses
     if view == 'sections':
+        if section_id:
+            # Matches ID
+            filter += ' AND section_id = ?'
+            params.append(section_id)
         if term:
             # Matches course section term
             filter += ' AND section_term = ?'
@@ -89,8 +95,13 @@ def courses():
             ORDER BY course_code ASC, section_term DESC
         """
     else:
+        if course_id:
+            # Matches ID
+            filter += ' AND course_id = ?'
+            params.append(course_id)
         q = f"""
             SELECT 
+                course_id,
                 course_code, 
                 course_name, 
                 course_credits, 
@@ -113,6 +124,8 @@ def courses():
         selected_code=code,
         selected_year=year,
         selected_term=term,
+        selected_courseId=course_id,
+        selected_sectionId=section_id,
     )
 
 @app.route('/enrollments', methods=['GET','POST'])

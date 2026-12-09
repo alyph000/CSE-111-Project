@@ -25,6 +25,11 @@
                     <br>
                     <div>
                         {% if view == 'courses' %}
+                            <div>
+                            <label for="courseId">Course ID</label>
+                            <input type="text" id="courseId" name="courseId" placeholder="Enter ID" value="{{ selected_course_id }}">
+                            </div>
+                            <br>
                             <label for="year">School Year</label>
                             <br>
                             <select id="year" name="year">
@@ -34,6 +39,11 @@
                                     {% endfor %}
                             </select>
                         {% elif view == 'sections' %}
+                            <div>
+                            <label for="sectionId">Section ID</label>
+                            <input type="text" id="sectionId" name="sectionId" placeholder="Enter ID" value="{{ selected_section_id }}">
+                            </div>
+                            <br>
                             <label for="year">School Term</label>
                             <br>
                             <select id="term" name="term">
@@ -58,6 +68,7 @@
                     <table>
                         <thead>
                             <tr>
+                                <th>Course ID</th>
                                 <th>Course Code</th>
                                 <th>Course Name</th>
                                 <th>Credits</th>
