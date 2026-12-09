@@ -20,6 +20,11 @@
                     <br>
                     <button type="submit">Look Up</button>
                 </form>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, msg in messages %}
+                    <p style="color: {{ 'green' if category == 'success' else 'red' }};">{{ msg }}</p>
+                {% endfor %}
+                {% endwith %}
             </div>
             <div id="tableContainer">
                 {% if student %}
@@ -38,23 +43,42 @@
                     <table>
                         <thead>
                             <tr>
+                                <th>Section ID</th>
                                 <th>Term</th>
                                 <th>Course Code</th>
                                 <th>Course Name</th>
                                 <th>Credits</th>
                                 <th>Grade</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for row in rows %}
                             <tr>
-                                {% for cell in row %}
-                                <td>{{ cell }}</td>
-                                {% endfor %}
+                                <td>{{ row['section_id'] }}</td>
+                                <td>{{ row['section_term'] }}</td>
+                                <td>{{ row['course_code'] }}</td>
+                                <td>{{ row['course_name'] }}</td>
+                                <td>{{ row['course_credits'] }}</td>
+                                <td>{{ row['enrollment_grade'] or 'In progress' }}</td>
+                                <td>
+                                    <form method="POST" action="/enrollments">
+                                        <input type="hidden" name="student_id" value="{{ student['student_id'] }}">
+                                        <input type="hidden" name="section_id" value="{{ row['section_id'] }}">
+                                        <select name="grade">
+                                            <option value="">In progress</option>
+                                            {% for g in grades %}
+                                                <option value="{{ g }}" {% if g == row['enrollment_grade'] %}selected{% endif %}>{{ g }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" name="action" value="update">Update</button>
+                                        <button type="submit" name="action" value="drop">Drop</button>
+                                    </form>
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="5" style="text-align: center;">This student has no enrollments.</td>
+                                <td colspan="7" style="text-align: center;">This student has no enrollments.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
