@@ -307,7 +307,7 @@ def people():
             params.append(f'%{email}%')
         if year:
             filter += ' AND student_enrollment_year = ?'
-            params.append(f'%{year}%')
+            params.append(year)
         if id:
             filter += ' AND student_id = ?'
             params.append(id)
