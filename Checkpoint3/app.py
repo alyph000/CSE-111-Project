@@ -110,11 +110,17 @@ def courses():
             SELECT 
                 course_id,
                 course_code, 
-                course_name, 
-                course_credits, 
-                course_description, 
+                course_name,
+                course_credits,
+                COALESCE((
+                    SELECT GROUP_CONCAT(pre.course_code, ', ')
+                    FROM Prerequisites
+                    JOIN Courses pre ON prerequisite_prereq_course_id = pre.course_id
+                    WHERE prerequisite_course_id = Courses.course_id
+                ), 'None') AS prerequisites,
+                course_description,
                 course_catalog_year
-            FROM Courses 
+            FROM Courses
             WHERE 1=1 {filter}
             ORDER BY course_code ASC
         """
