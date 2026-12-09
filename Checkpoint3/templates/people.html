@@ -15,9 +15,9 @@
                 <form method="GET" action="/people">
                     <div>
                         {% if view == 'students' %}
-                            <a href="{{ url_for('people', view='instructors') }}"><button type="button">View Instructors</button></a>
+                            <a href="{{ url_for('people', view='instructors') }}"><button type="button"><strong>View Instructors</strong></button></a>
                         {% else %}
-                            <a href="{{ url_for('people', view='students') }}"><button type="button">View Students</button></a>
+                            <a href="{{ url_for('people', view='students') }}"><button type="button"><strong>View Students</strong></button></a>
                         {% endif %}
                     </div>
                     <br>
