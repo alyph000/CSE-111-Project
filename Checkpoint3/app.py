@@ -89,12 +89,16 @@ def courses():
                 COALESCE(instructor_lastname || ', ' || instructor_firstname , 'TBA') AS instructor,
                 COALESCE(room_building || ' ' || room_number, 'TBA') AS location,
                 section_meeting_days || ' ' || section_start_time || '-' || section_end_time AS schedule,
+                COUNT(enrollment_student_id) AS enrolled,
                 section_capacity
             FROM Sections
             JOIN Courses ON section_course_id = course_id
             LEFT JOIN Instructors ON section_instructor_id = instructor_id
             LEFT JOIN Classrooms ON section_room_id = room_id
+            -- LEFT JOIN + COUNT gives each section's enrollment count (0 if empty); Checkpoint 2, Statement 17
+            LEFT JOIN Enrollments ON enrollment_section_id = section_id
             WHERE 1=1 {filter}
+            GROUP BY section_id
             ORDER BY course_code ASC, section_term DESC
         """
     else:
