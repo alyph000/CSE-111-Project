@@ -14,6 +14,8 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret-key'
 
+GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F']
+
 def get_db_connection():
     conn = sqlite3.connect('Checkpoint2-dbase.sqlite3')
     conn.row_factory = sqlite3.Row
@@ -131,6 +133,45 @@ def courses():
 @app.route('/enrollments', methods=['GET','POST'])
 def enrollments():
     #Look up a student by ID and show their info, transcript, and GPA.
+    if request.method == 'POST':
+        action = request.form.get('action', '')
+        student_id = request.form.get('student_id', '').strip()
+        section_id = request.form.get('section_id', '').strip()
+        grade = request.form.get('grade', '').strip()
+
+        if not student_id.isdigit() or not section_id.isdigit():
+            flash('Student ID and section ID must be numbers.', 'error')
+        else:
+            conn = get_db_connection()
+            cur = conn.cursor()
+
+            if action == 'update':
+                if grade and grade not in GRADES:
+                    flash('Invalid grade.', 'error')
+                else:
+                    # blank grade is stored as null, shown as in progrss
+                    update_q = """
+                        UPDATE Enrollments
+                        SET enrollment_grade = ?
+                        WHERE enrollment_student_id = ? AND enrollment_section_id = ?
+                    """
+                    cur.execute(update_q, [grade or None, student_id, section_id])
+                    conn.commit()
+                    flash(f'Updated grade for section {section_id}.', 'success')
+
+            elif action == 'drop':
+                drop_q = """
+                    DELETE FROM Enrollments
+                    WHERE enrollment_student_id = ? AND enrollment_section_id = ?
+                """
+                cur.execute(drop_q, [student_id, section_id])
+                conn.commit()
+                flash(f'Dropped section {section_id}.', 'success')
+
+            conn.close()
+
+        return redirect(url_for('enrollments', student_id=student_id))
+
     student_id = request.args.get('student_id', '').strip()
 
     student = None
@@ -163,13 +204,16 @@ def enrollments():
         else:
             transcript_q = """
                 SELECT
+                    section_id,
                     section_term,
                     course_code,
                     course_name,
                     course_credits,
-                    COALESCE(enrollment_grade, 'In progress') AS grade
-                FROM StudentTranscript
-                WHERE student_id = ?
+                    enrollment_grade
+                FROM Enrollments
+                JOIN Sections ON enrollment_section_id = section_id
+                JOIN Courses ON section_course_id = course_id
+                WHERE enrollment_student_id = ?
                 ORDER BY
                     substr(section_term, -4) ASC,
                     CASE WHEN section_term LIKE 'Spring%' THEN 0 ELSE 1 END ASC,
@@ -208,6 +252,7 @@ def enrollments():
         student=student,
         rows=rows,
         summary=summary,
+        grades=GRADES,
         selected_student_id=student_id,
         message=message,
     )
