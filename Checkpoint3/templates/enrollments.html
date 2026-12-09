@@ -20,6 +20,30 @@
                     <br>
                     <button type="submit">Look Up</button>
                 </form>
+                {% if student %}
+                    <!-- Enroll the loaded student in a section -->
+                    <form method="POST" action="/enrollments">
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="student_id" value="{{ student['student_id'] }}">
+                        <div>
+                            <label for="section_id">Section ID</label>
+                            <input type="text" id="section_id" name="section_id" placeholder="Enter section ID">
+                        </div>
+                        <br>
+                        <div>
+                            <label for="grade">Grade</label>
+                            <br>
+                            <select id="grade" name="grade">
+                                <option value="">In progress</option>
+                                {% for g in grades %}
+                                    <option value="{{ g }}">{{ g }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <br>
+                        <button type="submit">Enroll</button>
+                    </form>
+                {% endif %}
                 {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, msg in messages %}
                     <p style="color: {{ 'green' if category == 'success' else 'red' }};">{{ msg }}</p>

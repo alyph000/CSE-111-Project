@@ -169,6 +169,41 @@ def enrollments():
                 conn.commit()
                 flash(f'Dropped section {section_id}.', 'success')
 
+            elif action == 'add':
+                student_q = "SELECT 1 FROM Students WHERE student_id = ?"
+                section_q = "SELECT section_term, section_capacity FROM Sections WHERE section_id = ?"
+                enrolled_q = """
+                    SELECT 1 FROM Enrollments
+                    WHERE enrollment_student_id = ? AND enrollment_section_id = ?
+                """
+                # current number of students in the section
+                count_q = "SELECT COUNT(*) FROM Enrollments WHERE enrollment_section_id = ?"
+
+                section = cur.execute(section_q, [section_id]).fetchone()
+
+                if grade and grade not in GRADES:
+                    flash('Invalid grade.', 'error')
+                elif cur.execute(student_q, [student_id]).fetchone() is None:
+                    flash(f'No student found with ID {student_id}.', 'error')
+                elif section is None:
+                    flash(f'Section {section_id} not found.', 'error')
+                elif cur.execute(enrolled_q, [student_id, section_id]).fetchone():
+                    flash(f'Already enrolled in section {section_id}.', 'error')
+                else:
+                    enrolled = cur.execute(count_q, [section_id]).fetchone()[0]
+                    capacity = section['section_capacity']
+                    if capacity is not None and enrolled >= capacity:
+                        flash(f'Section {section_id} is full ({enrolled}/{capacity}).', 'error')
+                    else:
+                        insert_q = """
+                            INSERT INTO Enrollments (enrollment_student_id, enrollment_section_id,
+                                                     enrollment_grade, enrollment_enrollment_date)
+                            VALUES (?, ?, ?, ?)
+                        """
+                        cur.execute(insert_q, [student_id, section_id, grade or None, section['section_term']])
+                        conn.commit()
+                        flash(f"Enrolled in section {section_id} ({section['section_term']}).", 'success')
+
             conn.close()
 
         return redirect(url_for('enrollments', student_id=student_id))
