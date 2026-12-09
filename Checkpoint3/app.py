@@ -19,6 +19,7 @@ GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F
 def get_db_connection():
     conn = sqlite3.connect('Checkpoint2-dbase.sqlite3')
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
