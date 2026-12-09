@@ -65,7 +65,7 @@ def courses():
         filter += ' AND course_catalog_year = ?'
         params.append(year)
 
-    # Parameterized queries for sections and courses
+    # Parameterized queries for displaying sections and courses
     if view == 'sections':
         if term:
             # Matches course section term
@@ -223,6 +223,8 @@ def people():
     department = request.args.get('department', '').strip().upper()
     year = request.args.get('year', '').strip()
     id = request.args.get('id', '').strip()
+    sort = request.args.get('sort', '').strip()
+    sort_order = 'DESC' if sort == 'DESC' else 'ASC'
     view = request.args.get('view', 'students')
 
     filter = ""
@@ -233,7 +235,7 @@ def people():
         filter += ' AND department_prefix LIKE ?'
         params.extend([f'{department}%'])
 
-    # Parameterized queries for students and instructors
+    # Parameterized queries for displaying students and instructors
     if view == 'students':
         if first_name:
             filter += ' AND student_firstname LIKE ?'
@@ -260,6 +262,7 @@ def people():
                 FROM Students
                 LEFT JOIN Departments ON student_major_department_id = department_id
             WHERE 1=1 {filter}
+            ORDER BY student_id {sort_order}
         """
     else:
         if first_name:
@@ -283,6 +286,7 @@ def people():
                 FROM Instructors
                 LEFT JOIN Departments ON instructor_department_id = department_id
             WHERE 1=1 {filter}
+            ORDER BY instructor_id {sort_order}
         """
     rows = cur.execute(q, params).fetchall()
     conn.close()
@@ -298,6 +302,7 @@ def people():
         selected_email=email,
         selected_department=department,
         selected_year=year,
+        selected_sort=sort,
     )
 
 @app.route('/people/new_student', methods=['GET','POST'])
@@ -324,6 +329,7 @@ def new_student():
     department = request.form.get('department', '').strip().upper()
     year = request.form.get('year', '').strip()
 
+    # Insert new student data
     if request.method == 'POST':
         if not first_name or not last_name or not email or not department or not year:
             flash('All fields required', 'error')
@@ -363,6 +369,7 @@ def delete_student():
     cur = conn.cursor()
     id = request.form.get('id', '').strip()
 
+    # Fetch ID list to check if ID exists
     get_id_list = """
             SELECT student_id FROM Students
         """
@@ -376,6 +383,7 @@ def delete_student():
             flash('ID does not exist', 'error')
         else:
             student_id = int(id)
+            # First deletes any enrollments using student id as foreign key
             cur.execute("DELETE FROM Enrollments WHERE enrollment_student_id = ?", [student_id])
             cur.execute("DELETE FROM Students WHERE student_id = ?", [student_id])
             conn.commit()

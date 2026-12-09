@@ -23,24 +23,29 @@
                     <br>
                     <div>
                         <label for="firstname">First Name</label>
-                        <input type="text" id="firstname" name="firstname" placeholder="Enter first name" value="{{ selected_firstname }}">
+                        <input type="text" id="firstname" name="firstname" placeholder="Enter first name" value="{{ selected_firstname }}" style="width:100%;">
                     </div>
                     <br>
                     <div>
                         <label for="lastname">Last Name</label>
-                        <input type="text" id="lastname" name="lastname" placeholder="Enter last name" value="{{ selected_lastname }}">
+                        <input type="text" id="lastname" name="lastname" placeholder="Enter last name" value="{{ selected_lastname }}" style="width:100%;">
                     </div>
                     <br>
                     <div>
                         <label for="email">Email</label>
                         <br>
-                        <input type="text" id="email" name="email" placeholder="Enter email" value="{{ selected_email }}">
+                        <input type="text" id="email" name="email" placeholder="Enter email" value="{{ selected_email }}" style="width:100%;">
                     </div>
                     <br>
                     <div>
                         <label for="id">ID</label>
                         <br>
-                        <input type="text" id="id" name="id" placeholder="Enter ID" value="{{ selected_id }}">
+                        <input type="text" id="id" name="id" placeholder="Enter ID" value="{{ selected_id }}" style="width:50%;">
+                        <select id="sort" name="sort">
+                            <option value=''>Sort by</option>
+                            <option value="ASC" {% if selected_sort == 'ASC' %}selected{% endif %}>Ascending</option>
+                            <option value="DESC" {% if selected_sort == 'DESC' %}selected{% endif %}>Descending</option>
+                        </select>
                     </div>
                     <br>
                     <div>
