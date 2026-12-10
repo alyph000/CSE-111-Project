@@ -55,6 +55,27 @@
                         {% endif %}
                     </div>
                     <br>
+                    <div>
+                        <label for="sortBy">Sort By</label>
+                        <br>
+                        <select id="sortBy" name="sortBy">
+                            <option value="">Default</option>
+                            {% if view == 'sections' %}
+                                {% set sort_options = [('code', 'Code'), ('term', 'Term'), ('enrolled', 'Enrolled'), ('capacity', 'Capacity')] %}
+                            {% else %}
+                                {% set sort_options = [('code', 'Code'), ('name', 'Name'), ('credits', 'Credits'), ('year', 'Catalog Year')] %}
+                            {% endif %}
+                            {% for value, label in sort_options %}
+                                <option value="{{ value }}" {% if value == selected_sort_by %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <select id="sort" name="sort">
+                            <option value=''>Sort order</option>
+                            <option value="ASC" {% if selected_sort == 'ASC' %}selected{% endif %}>Ascending</option>
+                            <option value="DESC" {% if selected_sort == 'DESC' %}selected{% endif %}>Descending</option>
+                        </select>
+                    </div>
+                    <br>
                     <button type="submit" name="view" value="{{ view }}">Filter</button>
                     {% if view == 'sections' %}
                         <button type="submit" name="view" value="courses">View Courses</button>

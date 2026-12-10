@@ -27,13 +27,16 @@ def courses():
     term = request.args.get('term', '').strip()
     course_id = request.args.get('courseId', '').strip()
     section_id = request.args.get('sectionId', '').strip()
+    sort_by = request.args.get('sortBy', '').strip()
+    sort = request.args.get('sort', '').strip()
+    sort_order = 'DESC' if sort == 'DESC' else 'ASC'
     view = request.args.get('view', 'courses')
 
     # Parameterized queries for displaying sections and courses
     if view == 'sections':
-        rows = q.search_sections(conn, prefix, code, year, term, section_id)
+        rows = q.search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_order)
     else:
-        rows = q.search_courses(conn, prefix, code, year, course_id)
+        rows = q.search_courses(conn, prefix, code, year, course_id, sort_by, sort_order)
     q.close_connection(conn)
 
     return render_template(
@@ -48,6 +51,8 @@ def courses():
         selected_term=term,
         selected_courseId=course_id,
         selected_sectionId=section_id,
+        selected_sort_by=sort_by,
+        selected_sort=sort,
     )
 
 @app.route('/enrollments', methods=['GET','POST'])

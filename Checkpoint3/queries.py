@@ -47,6 +47,30 @@ def get_department_prefixes(conn):
     return [row['department_prefix'] for row in rows]
 
 
+COURSE_SORTS = {
+    'code': ['course_code'],
+    'name': ['course_name'],
+    'credits': ['course_credits'],
+    'year': ['course_catalog_year'],
+}
+
+SECTION_SORTS = {
+    'code': ['course_code'],
+    'term': ["substr(section_term, -4)", "CASE WHEN section_term LIKE 'Spring%' THEN 0 ELSE 1 END"],
+    'enrolled': ['enrolled'],
+    'capacity': ['section_capacity'],
+}
+
+
+def order_by(sorts, sort_by, sort_order, default):
+    if sort_by not in sorts:
+        if sort_order != 'DESC':
+            return default
+        sort_by = 'code'
+    columns = [f'{column} {sort_order}' for column in sorts[sort_by]]
+    return ', '.join(columns) + ', ' + default
+
+
 def course_filter(prefix, code, year):
     filter = ""
     params = []
@@ -69,7 +93,7 @@ def course_filter(prefix, code, year):
     return filter, params
 
 
-def search_courses(conn, prefix, code, year, course_id):
+def search_courses(conn, prefix, code, year, course_id, sort_by, sort_order):
     filter, params = course_filter(prefix, code, year)
 
     if course_id:
@@ -92,12 +116,12 @@ def search_courses(conn, prefix, code, year, course_id):
             course_catalog_year
         FROM Courses
         WHERE 1=1 {filter}
-        ORDER BY course_code ASC
+        ORDER BY {order_by(COURSE_SORTS, sort_by, sort_order, 'course_code ASC')}
     """
     return conn.execute(sql, params).fetchall()
 
 
-def search_sections(conn, prefix, code, year, term, section_id):
+def search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_order):
     filter, params = course_filter(prefix, code, year)
 
     if section_id:
@@ -126,7 +150,7 @@ def search_sections(conn, prefix, code, year, term, section_id):
         LEFT JOIN Enrollments ON enrollment_section_id = section_id
         WHERE 1=1 {filter}
         GROUP BY section_id
-        ORDER BY course_code ASC, section_term DESC
+        ORDER BY {order_by(SECTION_SORTS, sort_by, sort_order, 'course_code ASC, section_term DESC')}
     """
     return conn.execute(sql, params).fetchall()
 
