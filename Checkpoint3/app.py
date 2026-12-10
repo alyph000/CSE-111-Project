@@ -2,13 +2,7 @@ import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, flash
 
 # To do:
-# Add enrollments page with CRUD functions
 # Add more filters (order by, having) for sections, courses
-# - dropdown sort by: ascending, descending
-# ? Add sections editing page for creating/updating section data
-# ? Add pages to view students (CRUD) and instructors
-# Search by course id
-# Show course prerequisites
 # Add styling (optional)
 
 app = Flask(__name__)
@@ -95,7 +89,6 @@ def courses():
             JOIN Courses ON section_course_id = course_id
             LEFT JOIN Instructors ON section_instructor_id = instructor_id
             LEFT JOIN Classrooms ON section_room_id = room_id
-            -- LEFT JOIN + COUNT gives each section's enrollment count (0 if empty); Checkpoint 2, Statement 17
             LEFT JOIN Enrollments ON enrollment_section_id = section_id
             WHERE 1=1 {filter}
             GROUP BY section_id
@@ -426,7 +419,7 @@ def new_student():
     departments_rows = cur.execute(departments_q).fetchall()
     departments = [row['department_prefix'] for row in departments_rows]
 
-     # Grab values from the HTML form query string
+    # Grab values from the HTML form query string
     first_name = request.form.get('firstname', '').strip()
     last_name = request.form.get('lastname', '').strip()
     email = request.form.get('email', '').strip()
@@ -480,6 +473,7 @@ def delete_student():
     id_list_rows = cur.execute(get_id_list).fetchall()
     id_list = [row['student_id'] for row in id_list_rows]
 
+    # Delete student data
     if request.method == 'POST':
         if not id:
             flash('Input required', 'error')
