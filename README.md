@@ -1,1 +1,2 @@
-# CSE-111-Project
+# CSE111 Project - UCM Course Catalog and Registration Manager 
+A system that allows users to view and manage courses, course sections, and student enrollments for courses offered by UC Merced. Users can also view, add, and delete student data and view a list of instructors.
