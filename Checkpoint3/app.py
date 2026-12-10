@@ -1,10 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import queries as q
 
-# To do:
-# Add more filters (order by, having) for sections, courses
-# Add styling (optional)
-
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret-key'
 
