@@ -13,6 +13,7 @@
         <div id="contentContainer">
             <div id="options">
                 <form method="GET" action="/">
+                    <input type="hidden" name="view" value="{{ view }}">
                     <div>
                         <label for="prefix">Course Prefix</label>
                         <input type="text" id="prefix" name="prefix" placeholder="Enter prefix" value="{{ selected_prefix }}">
@@ -76,11 +77,22 @@
                         </select>
                     </div>
                     <br>
+                    {% if view == 'sections' %}
+                        <div>
+                            <label for="emptysections">Empty Sections Only</label>
+                            <input type="checkbox" id="emptysections" name="emptysections" value="1" onchange="this.form.submit()" {% if emptysections %}checked{% endif %}>
+                        </div>
+                        <br>
+                    {% endif %}
+                    <div>
+                        <a href="{{ url_for('courses', view=view) }}">Reset Filters</a>
+                    </div>
+                    <br>
                     <button type="submit" name="view" value="{{ view }}">Filter</button>
                     {% if view == 'sections' %}
-                        <button type="submit" name="view" value="courses">View Courses</button>
+                        <a href="{{ url_for('courses', view='courses', prefix=selected_prefix, code=selected_code) }}"><button type="button">View Courses</button></a>
                     {% else %}
-                        <button type="submit" name="view" value="sections">View Sections</button>
+                        <a href="{{ url_for('courses', view='sections', prefix=selected_prefix, code=selected_code) }}"><button type="button">View Sections</button></a>
                     {% endif %}
                 </form>
             </div>

@@ -121,7 +121,7 @@ def search_courses(conn, prefix, code, year, course_id, sort_by, sort_order):
     return conn.execute(sql, params).fetchall()
 
 
-def search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_order):
+def search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_order, empty_sections):
     filter, params = course_filter(prefix, code, year)
 
     if section_id:
@@ -132,6 +132,9 @@ def search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_or
         # Matches course section term
         filter += ' AND section_term = ?'
         params.append(term)
+    if empty_sections:
+        # Filter out sections with any students enrolled
+        filter += ' AND section_id NOT IN (SELECT enrollment_section_id FROM Enrollments)'
     sql = f"""
         SELECT
             course_code,

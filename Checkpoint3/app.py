@@ -30,11 +30,12 @@ def courses():
     sort_by = request.args.get('sortBy', '').strip()
     sort = request.args.get('sort', '').strip()
     sort_order = 'DESC' if sort == 'DESC' else 'ASC'
+    empty_sections = request.args.get('emptysections','')
     view = request.args.get('view', 'courses')
 
     # Parameterized queries for displaying sections and courses
     if view == 'sections':
-        rows = q.search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_order)
+        rows = q.search_sections(conn, prefix, code, year, term, section_id, sort_by, sort_order, empty_sections)
     else:
         rows = q.search_courses(conn, prefix, code, year, course_id, sort_by, sort_order)
     q.close_connection(conn)
@@ -45,12 +46,13 @@ def courses():
         rows=rows,
         years=years,
         terms=terms,
+        emptysections=empty_sections,
         selected_prefix=prefix,
         selected_code=code,
         selected_year=year,
         selected_term=term,
-        selected_courseId=course_id,
-        selected_sectionId=section_id,
+        selected_course_id=course_id,
+        selected_section_id=section_id,
         selected_sort_by=sort_by,
         selected_sort=sort,
     )

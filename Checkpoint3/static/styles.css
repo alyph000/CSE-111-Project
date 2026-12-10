@@ -2,6 +2,10 @@ p {
     font-family: "Helvetica", sans-serif;
 }
 
+a {
+    font-family: "Helvetica", sans-serif;
+}
+
 #titleContainer {
     width: 80%;
     align-content: left;
